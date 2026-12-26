@@ -15,69 +15,177 @@ const ROLES = [
   "Graphic Designer",
 ];
 
-// ---- SKILLS -------------------------------------------------
-// level = 0-100, shown as a progress bar. Adjust to your real level.
-const SKILLS = [
-  { name: "JavaScript", icon: "https://cdn.simpleicons.org/javascript/F7DF1E", level: 88, group: "Code" },
-  { name: "React", icon: "https://cdn.simpleicons.org/react/61DAFB", level: 80, group: "Code" },
-  { name: "Flutter", icon: "https://cdn.simpleicons.org/flutter/02569B", level: 82, group: "Code" },
-  { name: "Python", icon: "https://cdn.simpleicons.org/python/3776AB", level: 85, group: "Code" },
-  { name: "C++", icon: "https://cdn.simpleicons.org/cplusplus/00599C", level: 78, group: "Code" },
-  { name: "HTML5", icon: "https://cdn.simpleicons.org/html5/E34F26", level: 95, group: "Code" },
-  { name: "CSS3", icon: "https://cdn.simpleicons.org/css3/1572B6", level: 90, group: "Code" },
-  { name: "Firebase", icon: "https://cdn.simpleicons.org/firebase/FFCA28", level: 75, group: "AI & Data" },
-  { name: "TensorFlow", icon: "https://cdn.simpleicons.org/tensorflow/FF6F00", level: 72, group: "AI & Data" },
-  { name: "OpenCV", icon: "https://cdn.simpleicons.org/opencv/5C3EE8", level: 70, group: "AI & Data" },
-  { name: "Machine Learning", icon: "https://cdn.simpleicons.org/scikitlearn/F7931E", level: 74, group: "AI & Data" },
-  { name: "Git & GitHub", icon: "https://cdn.simpleicons.org/git/F05032", level: 85, group: "Tools" },
-  { name: "SQL", icon: "https://cdn.simpleicons.org/mysql/4479A1", level: 76, group: "Tools" },
-  { name: "Illustrator", icon: "https://cdn.simpleicons.org/adobeillustrator/FF9A00", level: 88, group: "Design" },
-  { name: "Photoshop", icon: "https://cdn.simpleicons.org/adobephotoshop/31A8FF", level: 90, group: "Design" },
-  { name: "Canva", icon: "https://cdn.simpleicons.org/canva/00C4CC", level: 92, group: "Design" },
+// ---- SERVICES ("What I Do") ----------------------------------
+// One card per role above. `stack` lists names from SKILLS below.
+// `art`: "network" | "artwork" | null    `tab`: which Projects tab the link opens
+const SERVICES = [
+  {
+    title: "AI & Machine Learning",
+    icon: "brain",
+    desc: "Machine-learning models taken from raw data to something you can use, with a focus on computer vision and deep learning.",
+    stack: ["Python", "TensorFlow", "OpenCV"],
+    art: "network",
+    tab: "code",
+  },
+  {
+    title: "Flutter Apps",
+    icon: "smartphone",
+    desc: "Cross-platform mobile apps, with Firebase handling sign-in and data.",
+    stack: ["Flutter", "Firebase"],
+    art: null,
+    tab: "code",
+  },
+  {
+    title: "Full-Stack Web",
+    icon: "layers",
+    desc: "Responsive web products, from the interface down to the database.",
+    stack: ["React", "JavaScript", "SQL"],
+    art: null,
+    tab: "code",
+  },
+  {
+    title: "Graphic Design",
+    icon: "pen-tool",
+    desc: "Brand identities, logos, posters and ad layouts with bold, high-impact composition.",
+    stack: ["Illustrator", "Photoshop", "Canva"],
+    art: "artwork",
+    tab: "design",
+  },
 ];
 
-// ---- FEATURED DESIGN WORK (real projects, pulled from your live site) ----
+// ---- SKILLS -------------------------------------------------
+// icon  = a name from assets/js/icons.js
+// level = 0-100, shown as a 10-segment meter. Adjust to your real level.
+// core  = highlighted in orange    wide = double-width key
+const SKILLS = [
+  { name: "Python", icon: "python", level: 85, group: "Code", core: true, wide: true },
+  { name: "JavaScript", icon: "javascript", level: 88, group: "Code" },
+  { name: "React", icon: "react", level: 80, group: "Code", core: true },
+  { name: "Flutter", icon: "flutter", level: 82, group: "Code", core: true },
+  { name: "C++", icon: "cplusplus", level: 78, group: "Code" },
+  { name: "HTML5", icon: "html5", level: 95, group: "Code" },
+  { name: "CSS3", icon: "css3", level: 90, group: "Code" },
+  { name: "TensorFlow", icon: "tensorflow", level: 72, group: "AI & Data", core: true },
+  { name: "OpenCV", icon: "opencv", level: 70, group: "AI & Data" },
+  { name: "Machine Learning", icon: "scikitlearn", level: 74, group: "AI & Data" },
+  { name: "Firebase", icon: "firebase", level: 75, group: "AI & Data" },
+  { name: "Git & GitHub", icon: "git", level: 85, group: "Tools" },
+  { name: "SQL", icon: "database", level: 76, group: "Tools" },
+  { name: "Illustrator", icon: "adobeillustrator", level: 88, group: "Design", core: true },
+  { name: "Photoshop", icon: "adobephotoshop", level: 90, group: "Design" },
+  { name: "Canva", icon: "canva", level: 92, group: "Design" },
+];
+
+// ---- CODE PROJECTS ------------------------------------------
+// Repos load live from GitHub. This list adds nicer titles, descriptions and
+// cover art, keyed by the exact repo name. Any repo not listed still works:
+// it uses its GitHub description and a generic cover.
+//
+// pin   = fixed position (1 and 2 get the large cards). The last slot always
+//         goes to your most recently pushed repo that isn't pinned.
+// cover = "sign" | "rover" | "signal" | "wallet" | "hash" | "chart" | "table" | "code"
+const CODE_PROJECTS = {
+  "Sign-Language-To-Text-Translator": {
+    pin: 1,
+    title: "Sign Language to Text",
+    desc: "Real-time translator that reads American Sign Language hand signs from a webcam and turns them into text, using OpenCV segmentation and a convolutional neural network.",
+    tags: ["Python", "TensorFlow", "OpenCV"],
+    cover: "sign",
+  },
+  "Robotics-Monitoring-System": {
+    pin: 2,
+    title: "Robotics Monitoring System",
+    desc: "ESP32 field-monitoring robot driven over Bluetooth, with a live ESP32-CAM video dashboard in the browser.",
+    tags: ["ESP32", "ESP32-CAM", "Bluetooth"],
+    cover: "rover",
+  },
+  "ehr-anomaly-detection-deep-learning": {
+    pin: 3,
+    title: "EHR Anomaly Detection",
+    desc: "Research prototype that flags unusual patterns in electronic health records with LSTM autoencoders.",
+    tags: ["TensorFlow", "LSTM", "Streamlit"],
+    cover: "signal",
+  },
+  "betaspendsync": {
+    pin: 4,
+    title: "SpendSync Lite",
+    desc: "Expense tracker and smart-wallet app with category charts and Firebase sign-in.",
+    tags: ["Flutter", "Dart", "Firebase"],
+    cover: "wallet",
+  },
+  "Global-AI-Job-Market-Salary-Trends-Dashboard": {
+    pin: 5,
+    title: "AI Job Market Dashboard",
+    desc: "Power BI analysis of 15,000+ AI job listings across 50+ countries: salaries, roles, skills and remote work.",
+    tags: ["Power BI", "Power Query", "Python"],
+    cover: "chart",
+  },
+  "FIMS": {
+    title: "File Integrity Monitor",
+    desc: "Security tool that fingerprints folders with SHA-256, detects modified, new, deleted and renamed files, and exports audit reports.",
+    tags: ["Python", "Flask", "SQLite"],
+    cover: "hash",
+  },
+  "Dynamic-Data-Management-Web-Portal": {
+    title: "Data Management Portal",
+    desc: "PHP and MySQL web app with secure sign-in, dashboards, live counts and modular unit management.",
+    tags: ["PHP", "MySQL", "HTML/CSS"],
+    cover: "table",
+  },
+};
+
+// Repos never shown in the grid (this site itself).
+const HIDDEN_REPOS = ["Hassan285hk.github.io"];
+
+// ---- FEATURED DESIGN WORK ------------------------------------
+// format: "poster" (portrait, shown large) or "logo" (square, shown compact)
 const DESIGN_PROJECTS = [
   {
     title: "National Sports Logo",
+    format: "logo",
     desc: "High-impact typography and visual layout for a national sports brand identity.",
     img: "sports-game-logo-260nw-698317408.webp",
     tags: ["Branding", "Logo Design"],
   },
   {
     title: "Event Promotion Poster",
+    format: "logo",
     desc: "High-impact typography and visual layout designed for a delivery brand launch event.",
-    img: "Blue Red and White Modern Delivery Logo.png",
+    img: "assets/img/delivery.webp",
     tags: ["Poster", "Typography"],
   },
   {
     title: "Nike Ad Concept",
+    format: "poster",
     desc: "Modern advertisement layout for Nike footwear with bold, high-impact composition.",
-    img: "JUST.png",
+    img: "assets/img/nike-ad.webp",
     tags: ["Advertising", "Layout"],
   },
   {
     title: "Watch Ad Campaign",
+    format: "poster",
     desc: "Modern geometric advertisement and branding guide for a watch product line.",
-    img: "JUST (1).png",
+    img: "assets/img/watch-ad.webp",
     tags: ["Branding", "Advertising"],
   },
   {
     title: "Architect Studio Logo",
+    format: "logo",
     desc: "Black minimalist logo design for an architecture studio, built for versatility across media.",
-    img: "Black minimalist architect logo.png",
+    img: "assets/img/bakers-kitchen.webp",
     tags: ["Logo Design", "Minimalism"],
   },
   {
     title: "Aura — Dark Mode UI",
+    format: "poster",
     desc: "Dark mode interface design mock-up exploring glass surfaces and ambient gradients.",
-    img: "Aura.png",
+    img: "assets/img/black-aura.webp",
     tags: ["UI/UX", "Dark Mode"],
   },
 ];
 
 // ---- EXPERIENCE & EDUCATION TIMELINE --------------------------
-// Sample structure — replace with your real roles/dates.
+// type: "work" shows as Experience, anything else as Education.
 const TIMELINE = [
   {
     year: "2026",
@@ -106,18 +214,21 @@ const TIMELINE = [
 const CERTIFICATES = [
   {
     title: "Flutter App Development",
+    icon: "smartphone",
     issuer: "Udemy",
     date: "2026",
     img: null, // add an image path once you have the certificate file
   },
   {
     title: "Python for AI",
+    icon: "brain",
     issuer: "DeepEmbed Labs",
     date: "2025",
     img: null,
   },
   {
     title: "Graphic Design",
+    icon: "pen-tool",
     issuer: "Brain Group of Colleges",
     date: "2024",
     img: null,
@@ -139,7 +250,10 @@ const CONTACT = {
   whatsapp: "https://wa.me/923214392271",
   linkedin: "https://www.linkedin.com/in/hassan-kashif-03705a348/",
   github: "https://github.com/Hassan285hk",
-  resume: "./resume.pdf", // add your resume file at this path
+  // Add resume.pdf to the repo root, then set this to "./resume.pdf" and
+  // Resume buttons appear in the hero and command palette.
+  resume: "",
   // Replace with your own Formspree endpoint: https://formspree.io/
+  // Until then, the form opens the visitor's email app with the message filled in.
   formEndpoint: "https://formspree.io/f/YOUR_FORM_ID",
 };

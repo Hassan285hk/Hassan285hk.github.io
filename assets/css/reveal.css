@@ -1,0 +1,115 @@
+/* ============================================================
+   REVEAL — styles for assets/js/reveal.js, plus HUD decoration.
+   Entrances use opacity/translate/rotate/scale only: they stay on the
+   compositor and leave `transform` free for hover effects.
+   ============================================================ */
+
+/* ---------- ScrollReveal ---------- */
+.js .reveal:not(.in-view) { opacity: 0; }
+.reveal.in-view:not(.settled) { animation: slide-in 0.6s var(--ease) var(--delay, 0s) backwards; }
+@keyframes slide-in { from { opacity: 0; translate: -18px 0; } }
+
+/* ---------- RoboticCardReveal: slide, overshoot, lock ----------
+   Scale never goes above 1, which would make the browser draw each card twice. */
+.reveal:is(.card, .tray).in-view:not(.settled) { animation: assemble 0.75s cubic-bezier(0.25, 0.75, 0.3, 1) var(--delay, 0s) backwards; }
+@keyframes assemble {
+  0% { opacity: 0; translate: var(--dx) var(--dy); rotate: var(--tilt); scale: 0.95; }
+  45% { opacity: 1; }
+  70% { translate: calc(var(--dx) * -0.08) -2px; rotate: 0deg; scale: 1; }
+  100% { translate: 0 0; rotate: 0deg; scale: 1; }
+}
+/* The leading part (image, icon, seal) docks a beat after the card body.
+   One part per card: every extra animated child costs a compositor layer. */
+.card.in-view:not(.settled) > :is(.project-media, .design-media, .service-art, .cert-seal, .contact-icon) { animation: dock 0.5s var(--ease) calc(var(--delay, 0s) + 160ms) backwards; }
+@keyframes dock { from { opacity: 0; translate: calc(var(--dx, 0px) * 0.6) 0; } }
+/* Keys drop into their tray one by one */
+.tray.in-view:not(.settled) .key { animation: key-in 0.45s var(--ease) calc(var(--delay, 0s) + 160ms + var(--i) * 55ms) backwards; }
+@keyframes key-in { from { opacity: 0; translate: 0 -14px; scale: 0.94; } }
+.tray.in-view:not(.settled) .meter { animation: charge 0.5s steps(10) calc(var(--delay, 0s) + 380ms + var(--i) * 55ms) backwards; }
+@keyframes charge { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* Scan overlay: added by JS on entry and removed when done.
+   The beam is a thin strip travelling a known distance (--h, the card height),
+   so no rounded clipping mask is needed; those are expensive while scrolling. */
+.tray { position: relative; }
+.robo-scan { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.robo-scan::before {
+  content: ""; position: absolute; left: 10px; right: 10px; top: 0; height: 44px; opacity: 0;
+  background: linear-gradient(transparent, rgba(255, 107, 26, 0.16) calc(100% - 2px), var(--accent-hi) calc(100% - 2px));
+  animation: scan-down 0.75s cubic-bezier(0.45, 0.1, 0.4, 1) calc(var(--delay, 0s) + 240ms);
+}
+@keyframes scan-down { 0% { opacity: 0; transform: none; } 12%, 82% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(var(--h) - 48px)); } }
+.robo-scan::after {
+  --c: var(--accent-hi); --l: 18px; --w: 2px;
+  content: ""; position: absolute; inset: 12px; opacity: 0;
+  background:
+    linear-gradient(var(--c) 0 0) 0 0 / var(--l) var(--w), linear-gradient(var(--c) 0 0) 0 0 / var(--w) var(--l),
+    linear-gradient(var(--c) 0 0) 100% 0 / var(--l) var(--w), linear-gradient(var(--c) 0 0) 100% 0 / var(--w) var(--l),
+    linear-gradient(var(--c) 0 0) 0 100% / var(--l) var(--w), linear-gradient(var(--c) 0 0) 0 100% / var(--w) var(--l),
+    linear-gradient(var(--c) 0 0) 100% 100% / var(--l) var(--w), linear-gradient(var(--c) 0 0) 100% 100% / var(--w) var(--l);
+  background-repeat: no-repeat;
+  animation: lock-on 0.9s var(--ease) calc(var(--delay, 0s) + 180ms);
+}
+@keyframes lock-on { 35%, 70% { opacity: 0.9; } }
+
+/* ---------- SectionHeadingReveal ---------- */
+.section-title[data-split] { position: relative; width: fit-content; }
+.word { display: inline-block; overflow: clip; overflow-clip-margin: 0.12em; vertical-align: bottom; }
+.word > span { display: inline-block; }
+.js [data-split]:not(.in-view) .word > span { visibility: hidden; }
+[data-split].in-view:not(.settled) .word > span { animation: word-up 0.6s var(--ease) calc(var(--delay, 0s) + var(--i) * 60ms) backwards; }
+[data-split].in-view:not(.settled) .hot .word > span { animation: word-up 0.6s var(--ease) calc(var(--delay, 0s) + var(--i) * 60ms) backwards, power-on 0.6s linear calc(var(--delay, 0s) + 420ms) backwards; }
+@keyframes word-up { from { translate: 0 110%; } }
+@keyframes power-on { 0% { color: var(--text-muted); } 30% { color: var(--accent-hi); opacity: 1; } 48% { opacity: 0.45; } 70%, 100% { opacity: 1; } }
+[data-split].in-view:not(.settled)::after {
+  content: ""; position: absolute; inset: -4px 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(to left, var(--accent-hi) 2px, rgba(255, 107, 26, 0.2) 2px, transparent 72px);
+  animation: sweep 0.85s cubic-bezier(0.45, 0.1, 0.4, 1) calc(var(--delay, 0s) + 140ms);
+}
+@keyframes sweep { 0% { opacity: 0; transform: translateX(-100%); } 12%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(0); } }
+
+/* ---------- Timeline nodes switch on ---------- */
+.tl-node.reveal.in-view:not(.settled) { animation: node-on 0.6s var(--ease) var(--delay, 0s) backwards; }
+@keyframes node-on { from { opacity: 0; scale: 0.5; rotate: -90deg; } }
+
+/* ---------- Stage rail above each section ---------- */
+.stage-rail {
+  position: absolute; left: var(--gutter); right: var(--gutter); top: calc(var(--section) * 0.3); height: 7px;
+  max-width: var(--maxw); margin-inline: auto; overflow: hidden; pointer-events: none;
+  background:
+    linear-gradient(var(--accent) 0 0) 0 50% / 7px 7px, linear-gradient(var(--accent) 0 0) 100% 50% / 7px 7px,
+    linear-gradient(90deg, var(--accent-line), var(--hairline) 22%, var(--hairline) 78%, var(--accent-line)) 0 50% / 100% 1px;
+  background-repeat: no-repeat;
+}
+.section-tight .stage-rail { top: calc(var(--section) * 0.18); }
+.stage-rail.reveal.in-view:not(.settled) { animation: rail-on 0.7s var(--ease) backwards; }
+@keyframes rail-on { from { opacity: 0; clip-path: inset(0 50%); } to { clip-path: inset(0); } }
+.stage-rail.in-view:not(.settled)::after {
+  content: ""; position: absolute; inset: 2px 0; background: linear-gradient(to left, var(--accent-hi), transparent 180px);
+  animation: sweep 0.9s cubic-bezier(0.45, 0.1, 0.4, 1) both;
+}
+
+/* ---------- Background: drifting grid with occasional pulses ---------- */
+.grid-lines {
+  --cell: 88px;
+  position: absolute; inset: calc(var(--cell) * -1); z-index: 1; /* above the static layers, so those flatten into one */
+  background:
+    linear-gradient(var(--hairline) 1px, transparent 1px) 0 0 / var(--cell) var(--cell),
+    linear-gradient(90deg, var(--hairline) 1px, transparent 1px) 0 0 / var(--cell) var(--cell);
+  opacity: 0.75; animation: drift 26s linear infinite;
+}
+@keyframes drift { to { transform: translate(var(--cell), var(--cell)); } }
+.grid-lines i { position: absolute; left: 0; top: calc(var(--cell) * 3); width: 150px; height: 1px; opacity: 0; background: linear-gradient(90deg, transparent, var(--accent-hi)); animation: pulse-x 13s linear 3s infinite; }
+.grid-lines i:nth-child(2) { top: calc(var(--cell) * 8); animation-duration: 17s; animation-delay: 9s; }
+.grid-lines i:nth-child(3) { left: calc(var(--cell) * 12); top: 0; width: 1px; height: 150px; background: linear-gradient(transparent, var(--accent-hi)); animation: pulse-y 19s linear 6s infinite; }
+@keyframes pulse-x { 0% { opacity: 0; transform: none; } 3%, 20% { opacity: 0.9; } 25%, 100% { opacity: 0; transform: translateX(110vw); } }
+@keyframes pulse-y { 0% { opacity: 0; transform: none; } 3%, 14% { opacity: 0.9; } 18%, 100% { opacity: 0; transform: translateY(110vh); } }
+@media (max-width: 760px) { .grid-lines { animation: none; } .grid-lines i:nth-child(n + 2) { display: none; } }
+
+/* ---------- Side HUD: one tick per section ---------- */
+.stage-hud { position: fixed; left: 26px; top: 50%; z-index: 5; display: none; gap: 14px; transform: translateY(-50%); pointer-events: none; }
+.stage-hud i { width: 14px; height: 2px; border-radius: 2px; background: var(--text-muted); opacity: 0.35; transform-origin: left; transition: transform var(--mid) var(--ease), opacity var(--mid), background-color var(--mid); }
+.stage-hud i.on { background: var(--accent); opacity: 1; transform: scaleX(2.4); }
+@media (min-width: 1380px) { .stage-hud { display: grid; } }
+
+@media print { .js .reveal, .js .enter { opacity: 1 !important; } .js [data-split] .word > span { visibility: visible !important; } }

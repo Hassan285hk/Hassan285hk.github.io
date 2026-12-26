@@ -1,0 +1,99 @@
+/* ============================================================
+   TOKENS — every color, shadow, radius, space and font lives here.
+   ============================================================ */
+:root {
+  color-scheme: dark;
+
+  /* Palette */
+  --black: #101010;
+  --charcoal: #1a1a1a;
+  --dark-surface: #222222;
+  --burnt: #ff6b1a;
+  --vibrant: #ff8c32;
+  --soft-white: #f5f5f5;
+  --muted-gray: #a0a0a0;
+
+  /* Roles */
+  --bg: #141414;
+  --bg-deep: var(--black);
+  --surface: var(--charcoal);
+  --surface-hi: var(--dark-surface);
+  --text: var(--soft-white);
+  --text-muted: var(--muted-gray);
+  --accent: var(--burnt);
+  --accent-hi: var(--vibrant);
+  --accent-text: var(--vibrant);           /* orange used for text */
+  --accent-display: var(--vibrant);        /* orange used for large headings */
+  --on-accent: var(--black);
+  --hairline: rgba(255, 255, 255, 0.06);
+  --accent-line: rgba(255, 107, 26, 0.32);
+  --danger: #ff9a7a;
+
+  /* Neumorphic light: top-left highlight, bottom-right shade */
+  --lit: rgba(255, 255, 255, 0.05);
+  --shade: rgba(0, 0, 0, 0.62);
+  --rim: rgba(255, 255, 255, 0.07);
+  --raise-sm: -3px -3px 8px var(--lit), 4px 4px 10px var(--shade), inset 1px 1px 0 var(--rim);
+  --raise: -7px -7px 18px var(--lit), 9px 9px 24px var(--shade), inset 1px 1px 0 var(--rim);
+  --raise-lg: -10px -10px 28px var(--lit), 16px 18px 40px var(--shade), inset 1px 1px 0 var(--rim);
+  --press: inset 3px 3px 8px var(--shade), inset -3px -3px 8px var(--lit);
+  --press-deep: inset 6px 6px 16px var(--shade), inset -5px -5px 14px var(--lit);
+  --glow: 0 0 22px rgba(255, 107, 26, 0.32);
+  --face: linear-gradient(145deg, var(--surface-hi), var(--surface) 70%);
+  --face-accent: linear-gradient(145deg, var(--vibrant), var(--burnt) 65%);
+
+  /* Type */
+  --font-display: "Black Ops One", "Orbitron", sans-serif;
+  --font-tech: "Orbitron", "Amaranth", sans-serif;
+  --font-body: "Amaranth", system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --title-sm: 1.0625rem;
+  --title-md: clamp(1.15rem, 1rem + 0.6vw, 1.4rem);
+  --title-lg: clamp(1.6rem, 1.2rem + 1.7vw, 2.4rem);
+  --title-xl: clamp(2.7rem, 1.7rem + 4vw, 4.6rem);
+
+  /* Space */
+  --s1: 0.5rem;
+  --s2: 0.75rem;
+  --s3: 1rem;
+  --s4: 1.5rem;
+  --s5: 2rem;
+  --s6: 3rem;
+  --section: clamp(4.5rem, 3rem + 5vw, 7.5rem);
+  --gutter: clamp(1.1rem, 4vw, 2rem);
+  --gap: clamp(1.1rem, 2vw, 1.6rem);
+  --maxw: 1200px;
+
+  /* Radii */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 34px;
+  --r-full: 999px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fast: 0.2s;
+  --mid: 0.4s;
+}
+
+/* Light theme: the same objects under brighter light */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e9e9e9;
+  --bg-deep: #dedede;
+  --surface: #e6e6e6;
+  --surface-hi: #f3f3f3;
+  --text: #181818;
+  --text-muted: #525252;
+  --accent-text: #a83a06;
+  --accent-display: #cc4a08;
+  --hairline: rgba(0, 0, 0, 0.08);
+  --danger: #a32a08;
+  --lit: rgba(255, 255, 255, 0.9);
+  --shade: rgba(0, 0, 0, 0.17);
+  --rim: rgba(255, 255, 255, 0.8);
+}

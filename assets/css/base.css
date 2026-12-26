@@ -1,0 +1,151 @@
+/* ============================================================
+   BASE — reset, page background, type, reveal motion, utilities.
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1.25rem; /* sections carry their own top padding */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 var(--text-md)/1.65 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img, svg, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+strong { font-weight: 700; color: var(--text); }
+main:focus { outline: none; }
+[hidden] { display: none !important; }
+
+::selection { background: var(--burnt); color: var(--black); }
+
+:focus-visible {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 4px;
+}
+
+.icon { width: 1.25em; height: 1.25em; flex: none; }
+[data-icon] { display: inline-flex; align-items: center; justify-content: center; }
+.hot { color: var(--accent-display); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.skip-link {
+  position: fixed; left: var(--s3); top: -100px; z-index: 1200;
+  padding: 0.7rem 1.2rem; border-radius: var(--r-sm);
+  background: var(--face-accent); color: var(--on-accent); font-weight: 700;
+}
+.skip-link:focus { top: var(--s3); }
+
+/* ---------- Page background: orange light, perforated panel, grain ---------- */
+.backdrop, .backdrop::before, .backdrop::after { position: fixed; inset: 0; pointer-events: none; }
+.backdrop {
+  z-index: -1;
+  background:
+    radial-gradient(50rem 34rem at 92% -6%, rgba(255, 107, 26, 0.13), transparent 70%),
+    radial-gradient(44rem 34rem at -8% 88%, rgba(255, 107, 26, 0.07), transparent 70%),
+    var(--bg);
+}
+.backdrop::before {
+  content: "";
+  background: radial-gradient(circle, var(--shade) 1.3px, transparent 1.7px) 0 0 / 22px 22px;
+  opacity: 0.6;
+  mask-image: linear-gradient(115deg, #000, transparent 38%, transparent 66%, #000);
+}
+.backdrop::after {
+  content: "";
+  opacity: 0.045;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Section scaffolding ---------- */
+.section { position: relative; padding: var(--section) var(--gutter) 0; }
+.section-tight { padding-top: calc(var(--section) * 0.72); }
+.section-inner { max-width: var(--maxw); margin-inline: auto; }
+.section-head { margin-bottom: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); }
+.section-head-split { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s4); }
+
+.eyebrow {
+  margin-bottom: 0.55rem;
+  font: 600 var(--text-xs)/1.4 var(--font-tech);
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.section-title {
+  font: 800 var(--title-lg)/1.2 var(--font-tech);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.section-sub { margin-top: 0.7rem; max-width: 34rem; color: var(--text-muted); }
+
+/* ---------- Page-load entrance (scroll reveals are in reveal.css) ---------- */
+@keyframes rise { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: 0 0; } }
+.js .enter { opacity: 0; }
+.js.ready .enter { opacity: 1; animation: rise 0.8s var(--ease) backwards; }
+.js.ready .enter:nth-child(2) { animation-delay: 80ms; }
+.js.ready .enter:nth-child(3) { animation-delay: 160ms; }
+.js.ready .enter:nth-child(4) { animation-delay: 240ms; }
+.js.ready .enter:nth-child(5) { animation-delay: 320ms; }
+.js.ready .enter:nth-child(6) { animation-delay: 400ms; }
+.js.ready .core.enter { animation-delay: 200ms; animation-duration: 1s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+  .js .reveal, .js .enter { opacity: 1 !important; }
+  .js [data-split] .word > span { visibility: visible !important; }
+}
+
+/* Looping decoration stops while its section is off screen */
+.is-asleep *, .is-asleep *::before, .is-asleep *::after { animation-play-state: paused !important; }
+
+/* ---------- Fixed decorations ---------- */
+#loader {
+  position: fixed; inset: 0; z-index: 1100;
+  display: grid; place-content: center; justify-items: center; gap: var(--s4);
+  background: var(--bg);
+  transition: opacity 0.45s ease, visibility 0.45s;
+}
+html:not(.js) #loader, #loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-mark {
+  display: grid; place-items: center; width: 104px; height: 104px;
+  border-radius: 30px; background: var(--face); box-shadow: var(--raise);
+  font: 400 2.2rem/1 var(--font-display); color: var(--accent-text);
+}
+.loader-bar { width: 132px; height: 8px; padding: 2px; border-radius: 8px; box-shadow: var(--press); }
+.loader-bar span { display: block; height: 100%; border-radius: inherit; background: var(--face-accent); transform-origin: left; animation: load 1s var(--ease) both; }
+@keyframes load { from { transform: scaleX(0); } }
+
+.scroll-progress {
+  position: fixed; inset: 0 0 auto; height: 3px; z-index: 950;
+  background: var(--face-accent); transform: scaleX(0); transform-origin: left;
+}
+
+.cursor-ring { position: fixed; left: 0; top: 0; z-index: 1150; pointer-events: none; opacity: 0; transition: opacity var(--fast); }
+.cursor-ring.on { opacity: 1; }
+.cursor-ring::before {
+  content: ""; position: absolute; width: 32px; height: 32px; margin: -16px; border-radius: 50%;
+  border: 1.5px solid var(--accent-line); transition: scale var(--fast) var(--ease), background var(--fast);
+}
+.cursor-ring.hovered::before { scale: 1.45; background: rgba(255, 107, 26, 0.08); }
+
+#confettiCanvas { position: fixed; inset: 0; z-index: 1160; pointer-events: none; }

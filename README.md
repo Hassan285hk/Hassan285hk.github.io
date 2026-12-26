@@ -1,71 +1,65 @@
-# hassan285hk.github.io — Rebuild Notes
+# hassan285hk.github.io
 
-A ground-up visual and structural rebuild of your portfolio. No build step, no framework —
-pure HTML/CSS/JS so it deploys to GitHub Pages exactly as before.
+Personal portfolio of Hassan Kashif. Plain HTML, CSS and JavaScript with no build step or
+dependencies, served by GitHub Pages.
 
-## File structure
+## Run it
+
+Open `index.html`, or serve the folder with any static server (for example `npx serve`).
+To publish, push to `main`.
+
+## Edit the content
+
+Everything you'd normally change is in `assets/js/data.js`:
+
+| Constant | What it controls |
+| --- | --- |
+| `ROLES` | Rotating roles in the hero, and the buttons around the lens |
+| `SERVICES` | "What I do" cards |
+| `SKILLS` | Skill keys, their 0–100 levels, and which are highlighted (`core`) |
+| `CODE_PROJECTS` | Titles, descriptions, tags, cover art and pinned order for GitHub repos |
+| `DESIGN_PROJECTS` | Design work and its images |
+| `TIMELINE`, `CERTIFICATES`, `STATS` | Experience and education, certificates, About counters |
+| `CONTACT` | Links, resume path, form endpoint |
+
+The bio, page metadata and the contact links in the hero, contact section and footer are in `index.html`.
+
+### Still to set up
+
+- **Resume:** add `resume.pdf` to the repo root and set `CONTACT.resume` to `"./resume.pdf"`.
+  The Resume button stays hidden until then.
+- **Contact form:** put your [Formspree](https://formspree.io/) endpoint in `CONTACT.formEndpoint`.
+  Until then the form opens the visitor's email app with the message filled in.
+- **Certificates:** set `img` on a certificate to show it in the preview.
+
+## How code projects are chosen
+
+Repos load live from the GitHub API. Those with a `pin` number come first, and the remaining slot
+goes to the most recently pushed repo. Forks and `HIDDEN_REPOS` are skipped. If the API is
+unavailable, the curated entries are shown instead.
+
+## Scroll reveals
+
+Add `class="reveal"` to any element and it animates in once when scrolled to. With `card` or
+`tray` as well it gets the robotic assemble-and-scan entrance; `data-split` on a heading gives it
+the text reveal. Call `observeReveals()` after adding elements from JavaScript. Visitors who
+prefer reduced motion see everything immediately.
+
+## Files
 
 ```
-index.html                 → all markup/sections
-assets/css/style.css       → design system (tokens, components, responsive rules)
-assets/js/data.js          → EVERYTHING you'd want to edit: name, roles, skills, projects, timeline, certificates, contact
-assets/js/main.js          → all behaviour (cursor, mesh bg, nav, GitHub API, forms, palette, etc.)
-robots.txt / sitemap.xml   → SEO
+index.html
+assets/css/tokens.css       colors, shadows, radii, spacing, fonts (dark and light)
+assets/css/base.css         reset, background, page-load motion
+assets/css/components.css   cards, buttons, navbar, tabs, form, dialogs
+assets/css/sections.css     layout of each section
+assets/css/reveal.css       scroll-reveal animations and HUD decoration
+assets/js/data.js           content
+assets/js/icons.js          self-hosted icons (Simple Icons, Lucide)
+assets/js/covers.js         SVG project covers
+assets/js/render.js         content to markup, GitHub API
+assets/js/motion.js         loader, hero lens and roles, background mesh, pointer effects
+assets/js/reveal.js         ScrollReveal, RoboticCardReveal, SectionHeadingReveal
+assets/js/ui.js             navigation, theme, tabs, dialogs, command palette, form
+assets/js/main.js           start-up order
 ```
-
-## Before you push this live — 3 required steps
-
-1. **Copy your existing image files into the repo root** (same filenames as your current site):
-   `logo.png, robotics1.jpg, sports-game-logo-260nw-698317408.webp, "Blue Red and White Modern Delivery Logo.png",
-   JUST.png, "JUST (1).png", "Black minimalist architect logo.png", Aura.png`
-   These are referenced by `assets/js/data.js` and load correctly once they're in the root.
-
-2. **Add a real resume**: drop a `resume.pdf` in the repo root (the Resume button expects `./resume.pdf`).
-
-3. **Set your Formspree endpoint**: in `assets/js/data.js`, replace
-   `formEndpoint: "https://formspree.io/f/YOUR_FORM_ID"` with your real form ID from formspree.io
-   (free tier is fine). Until you do this, the form will show a graceful fallback error asking
-   people to email you directly — it won't silently fail.
-
-## Content you should personalize (currently placeholders, clearly marked in `data.js`)
-
-- **Experience & Education timeline** — I didn't have your real roles/dates, so it ships with
-  sample entries marked "Add your…". Replace with your actual history.
-- **Certificates** — same, 3 placeholder cards ready for your real certificates/images.
-- **Skill proficiency %** — I set reasonable defaults across your stated stack (Flutter, Python,
-  TensorFlow, OpenCV, React, Firebase, etc.); adjust the `level` values in `data.js` to match your
-  real confidence in each.
-
-## What's new vs. the old site
-
-- **Visual system**: dark theme, glass surfaces, animated gradient (violet→cyan→pink), and a
-  signature canvas "neural mesh" background that reacts to your cursor — nods to the AI-engineer
-  identity without being generic particle confetti.
-- **Hero**: animated gradient name, typed rotating roles (AI Engineer → Flutter → Full-Stack →
-  Designer), mouse-follow glow, magnetic CTA buttons, scroll indicator.
-- **Navbar**: floating glass pill, scroll-spy active state, hides on scroll-down/shows on scroll-up,
-  mobile hamburger, theme toggle (persisted), `⌘K` command palette trigger.
-- **About**: animated stat counters, gradient-framed photo.
-- **Skills**: tilt-on-hover glass cards with animated progress bars, real tech logos via Simple Icons CDN.
-- **Projects**: two tabs — "Code Projects" pulled **live from the GitHub API** (stars, forks,
-  language, links) and "Design Work" using your real graphic-design pieces.
-- **GitHub Stats**: live public repo count, followers, total stars, and a contribution graph image.
-- **Experience/Education**: animated vertical timeline.
-- **Certificates**: card grid + modal preview.
-- **Contact**: validated form (Formspree), copy-email button, confetti burst + success message on send.
-- **Footer**: animated gradient divider, back-to-top button.
-- **Extras**: custom cursor, loading screen, scroll progress bar, command palette with keyboard
-  nav (`↑↓`, `Enter`, `Esc`), an easter egg command, `prefers-reduced-motion` support throughout,
-  skip-link, visible focus states, semantic landmarks, meta/OG tags, robots.txt + sitemap.xml.
-
-## Deploying
-
-This is already a valid GitHub Pages site — just commit these files to the root of
-`hassan285hk.github.io` (replacing the old ones) and push to `main`. No build step required.
-
-## A note on honesty
-
-I didn't fabricate project descriptions, employers, or credentials you haven't given me — the
-timeline and certificates ship as clearly-labeled placeholders rather than invented history, and
-the "Code Projects" tab pulls your actual repos live instead of guessing at fake ones. Fill in the
-placeholders whenever you're ready.

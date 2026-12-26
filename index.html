@@ -18,22 +18,29 @@
 <meta name="twitter:card" content="summary_large_image" />
 
 <link rel="icon" href="./logo.png" />
-<meta name="theme-color" content="#05060a" />
+<meta name="theme-color" content="#101010" />
 
-<!-- Preconnects for performance -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preconnect" href="https://api.github.com" />
-<link rel="preconnect" href="https://cdn.simpleicons.org" />
+<!-- Runs before first paint: enables JS-only styles and applies the saved theme -->
+<script>
+  document.documentElement.classList.add("js");
+  try {
+    if (localStorage.getItem("hk-theme") === "light") document.documentElement.dataset.theme = "light";
+  } catch (e) {}
+</script>
 
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.github.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amaranth:ital,wght@0,400;0,700;1,400;1,700&family=Black+Ops+One&family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="./assets/css/style.css" />
+<link rel="stylesheet" href="./assets/css/tokens.css" />
+<link rel="stylesheet" href="./assets/css/base.css" />
+<link rel="stylesheet" href="./assets/css/components.css" />
+<link rel="stylesheet" href="./assets/css/sections.css" />
+<link rel="stylesheet" href="./assets/css/reveal.css" />
 </head>
 <body>
 
-<!-- Skip link for keyboard/screen-reader users -->
 <a class="skip-link" href="#main">Skip to content</a>
 
 <!-- Loading screen -->
@@ -42,122 +49,147 @@
   <div class="loader-bar"><span></span></div>
 </div>
 
-<!-- Custom cursor -->
-<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<!-- Decorative layers -->
+<div class="backdrop" aria-hidden="true"><span class="grid-lines"><i></i><i></i><i></i></span></div>
+<div class="stage-hud" id="stageHud" aria-hidden="true"></div>
 <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
-<!-- Scroll progress bar -->
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-
-<!-- Command palette -->
-<div class="palette-overlay" id="paletteOverlay" role="dialog" aria-modal="true" aria-label="Command palette">
-  <div class="palette">
-    <input type="text" id="paletteInput" placeholder="Type a command… (e.g. projects, github, theme)" autocomplete="off" />
-    <ul id="paletteResults"></ul>
-    <div class="palette-hint">Esc to close · ↑↓ to navigate · Enter to select</div>
-  </div>
-</div>
-
-<!-- Neural mesh background canvas (signature element) -->
-<canvas id="meshCanvas" aria-hidden="true"></canvas>
 
 <!-- ================= NAVBAR ================= -->
 <header class="navbar" id="navbar">
   <nav class="nav-inner" aria-label="Primary">
-    <a href="#home" class="brand">HK<span class="brand-dot">.</span></a>
+    <a href="#home" class="brand" aria-label="Hassan Kashif, home">
+      <span class="brand-mark" aria-hidden="true">HK</span>
+      <span class="brand-name" aria-hidden="true">Hassan <b>Kashif</b></span>
+    </a>
 
     <ul class="nav-links" id="navLinks">
+      <li class="nav-indicator" id="navIndicator" role="presentation"></li>
       <li><a href="#home" class="nav-link active" data-section="home">Home</a></li>
       <li><a href="#about" class="nav-link" data-section="about">About</a></li>
       <li><a href="#skills" class="nav-link" data-section="skills">Skills</a></li>
       <li><a href="#projects" class="nav-link" data-section="projects">Projects</a></li>
       <li><a href="#experience" class="nav-link" data-section="experience">Experience</a></li>
       <li><a href="#certificates" class="nav-link" data-section="certificates">Certificates</a></li>
-      <li><a href="#contact" class="nav-link" data-section="contact">Contact</a></li>
+      <li class="nav-contact-item"><a href="#contact" class="nav-link" data-section="contact">Contact</a></li>
     </ul>
 
     <div class="nav-actions">
-      <button class="icon-btn" id="paletteBtn" title="Command palette (Ctrl+K)" aria-label="Open command palette">⌘K</button>
-      <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle light/dark theme">
-        <svg id="themeIconMoon" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+      <button type="button" class="icon-btn" id="paletteBtn" title="Command palette (Ctrl+K)" aria-label="Open command palette" data-icon="command"></button>
+      <button type="button" class="icon-btn theme-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle light/dark theme">
+        <span class="theme-moon" data-icon="moon"></span><span class="theme-sun" data-icon="sun"></span>
       </button>
-      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+      <a href="#contact" class="btn btn-primary btn-sm nav-cta">Let's Talk <span data-icon="arrow-up-right"></span></a>
+      <button type="button" class="icon-btn hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
         <span></span><span></span><span></span>
       </button>
     </div>
   </nav>
 </header>
 
-<main id="main">
+<main id="main" tabindex="-1">
 
   <!-- ================= HERO ================= -->
   <section id="home" class="hero">
-    <div class="hero-glow" id="heroGlow" aria-hidden="true"></div>
-    <div class="hero-inner">
-      <p class="eyebrow reveal">Hello, I'm</p>
-      <h1 class="hero-name reveal" style="transition-delay:.05s">Hassan Kashif</h1>
-      <p class="hero-role reveal" style="transition-delay:.1s">
-        <span id="typedRole">AI Engineer</span><span class="cursor-blink">|</span>
-      </p>
-      <p class="hero-desc reveal" style="transition-delay:.15s">
-        I build intelligent, well-crafted software — from machine-learning models and
-        cross-platform Flutter apps to full-stack web products — and back it with
-        design that actually looks like it belongs in 2026.
-      </p>
+    <canvas id="meshCanvas" aria-hidden="true"></canvas>
 
-      <div class="hero-ctas reveal" style="transition-delay:.2s">
-        <a href="#projects" class="btn btn-primary magnetic">View Projects</a>
-        <a href="./resume.pdf" class="btn btn-glass magnetic" download>Resume</a>
-        <a href="https://github.com/Hassan285hk" target="_blank" rel="noopener" class="btn btn-glass magnetic">GitHub</a>
-        <a href="https://www.linkedin.com/in/hassan-kashif-03705a348/" target="_blank" rel="noopener" class="btn btn-glass magnetic">LinkedIn</a>
-        <a href="#contact" class="btn btn-glass magnetic">Contact</a>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="status enter"><span class="led" aria-hidden="true"></span>My inbox is open</p>
+        <h1 class="hero-name enter"><span class="hero-hello">Hello, I'm</span> Hassan <span class="hot">Kashif</span></h1>
+        <p class="hero-role enter">
+          <span class="sr-only">AI Engineer, Flutter Developer, Full-Stack Developer and Graphic Designer</span>
+          <span id="typedRole" aria-hidden="true">AI Engineer</span><span class="caret" aria-hidden="true"></span>
+        </p>
+        <p class="hero-desc enter">
+          I build <strong>intelligent, well-crafted software</strong> — from machine-learning models and
+          cross-platform Flutter apps to full-stack web products — and back it with
+          <strong>design</strong> that actually looks like it belongs in 2026.
+        </p>
+
+        <div class="hero-ctas enter">
+          <a href="#projects" class="btn btn-primary magnetic">Explore My Work <span data-icon="arrow-right"></span></a>
+          <a href="#contact" class="btn magnetic">Contact Me</a>
+          <a class="btn magnetic" id="resumeBtn" download hidden>Resume <span data-icon="download"></span></a>
+        </div>
+
+        <ul class="social-row enter" aria-label="Social links">
+          <li><a href="https://github.com/Hassan285hk" target="_blank" rel="noopener" class="social-icon" aria-label="GitHub" data-icon="github"></a></li>
+          <li><a href="https://www.linkedin.com/in/hassan-kashif-03705a348/" target="_blank" rel="noopener" class="social-icon" aria-label="LinkedIn" data-icon="linkedin"></a></li>
+          <li><a href="https://wa.me/923214392271" target="_blank" rel="noopener" class="social-icon" aria-label="WhatsApp" data-icon="whatsapp"></a></li>
+          <li><a href="mailto:hassankashif1459@gmail.com" class="social-icon" aria-label="Email" data-icon="mail"></a></li>
+        </ul>
+      </div>
+
+      <!-- Robotic lens: follows the pointer; the buttons switch the role shown above -->
+      <div class="core enter" id="heroCore" role="group" aria-label="Choose a role">
+        <svg class="core-ring core-ticks" viewBox="0 0 400 400" fill="none" aria-hidden="true"><circle cx="200" cy="200" r="190" /></svg>
+        <svg class="core-ring core-arcs" viewBox="0 0 400 400" fill="none" aria-hidden="true"><circle cx="200" cy="200" r="172" /></svg>
+        <div class="core-housing" aria-hidden="true">
+          <span class="core-needle" id="coreNeedle"></span>
+          <div class="core-lens">
+            <span class="core-iris" id="coreIris"><span class="core-pupil"></span></span>
+            <span class="core-lid"></span><span class="core-lid"></span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <a href="#about" class="scroll-indicator" aria-label="Scroll to About section">
-      <span></span>
-    </a>
+    <a href="#about" class="scroll-indicator" aria-label="Scroll to About section"><span></span></a>
   </section>
 
   <!-- ================= ABOUT ================= -->
   <section id="about" class="section">
-    <div class="section-inner about-grid">
-      <div class="about-media reveal">
-        <div class="about-photo-frame">
-          <img src="./pro pic.png" alt="Hassan Kashif" loading="lazy" width="420" height="420" />
+    <div class="section-inner">
+      <header class="section-head">
+        <p class="eyebrow">About Me</p>
+        <h2 class="section-title" data-split>Engineering meets <span class="hot">design.</span></h2>
+      </header>
+
+      <div class="about-grid">
+        <figure class="card about-photo reveal">
+          <img src="./assets/img/about.webp" alt="Hassan Kashif standing with arms crossed" loading="lazy" width="392" height="636" />
+        </figure>
+
+        <div class="card about-bio reveal">
+          <p class="lead">
+            I'm a creative, detail-obsessed developer working across
+            <strong>AI/ML</strong>, <strong>Flutter</strong>, <strong>full-stack web</strong>
+            and <strong>graphic design</strong>. I like products that are equal parts
+            functional and beautiful — code that performs, and interfaces that feel
+            considered down to the last pixel.
+          </p>
+          <p>
+            Outside of shipping projects, I'm constantly exploring new tools —
+            from training small ML models to designing brand identities — because
+            I think the best engineers stay curious across disciplines.
+          </p>
+          <a href="#experience" class="btn">See Full Timeline <span data-icon="arrow-right"></span></a>
         </div>
-      </div>
 
-      <div class="about-content">
-        <p class="eyebrow reveal">About Me</p>
-        <h2 class="section-title reveal">Engineering meets design.</h2>
-        <p class="about-bio reveal">
-          I'm a creative, detail-obsessed developer working across
-          <strong>AI/ML</strong>, <strong>Flutter</strong>, <strong>full-stack web</strong>
-          and <strong>graphic design</strong>. I like products that are equal parts
-          functional and beautiful — code that performs, and interfaces that feel
-          considered down to the last pixel.
-        </p>
-        <p class="about-bio reveal">
-          Outside of shipping projects, I'm constantly exploring new tools —
-          from training small ML models to designing brand identities — because
-          I think the best engineers stay curious across disciplines.
-        </p>
-
-        <div class="stats-grid reveal" id="statsGrid"></div>
-
-        <a href="#experience" class="btn btn-outline reveal">See Full Timeline →</a>
+        <dl class="stats-grid" id="statsGrid"></dl>
       </div>
     </div>
   </section>
 
-  <!-- ================= SKILLS ================= -->
-  <section id="skills" class="section section-alt">
+  <!-- ================= WHAT I DO ================= -->
+  <section id="services" class="section section-tight">
     <div class="section-inner">
-      <p class="eyebrow reveal center">What I Work With</p>
-      <h2 class="section-title reveal center">Skills &amp; Tools</h2>
-      <p class="section-sub reveal center">A working toolkit across AI, mobile, web and design.</p>
+      <header class="section-head">
+        <h2 class="section-title" data-split>What I <span class="hot">do</span></h2>
+      </header>
+      <div class="services-grid" id="servicesGrid"></div>
+    </div>
+  </section>
 
+  <!-- ================= SKILLS ================= -->
+  <section id="skills" class="section">
+    <div class="section-inner">
+      <header class="section-head">
+        <p class="eyebrow">What I Work With</p>
+        <h2 class="section-title" data-split>Skills &amp; <span class="hot">Tools</span></h2>
+        <p class="section-sub">A working toolkit across AI, mobile, web and design.</p>
+      </header>
       <div class="skills-grid" id="skillsGrid"></div>
     </div>
   </section>
@@ -165,35 +197,41 @@
   <!-- ================= PROJECTS ================= -->
   <section id="projects" class="section">
     <div class="section-inner">
-      <p class="eyebrow reveal center">Selected Work</p>
-      <h2 class="section-title reveal center">Projects</h2>
-      <p class="section-sub reveal center">Code projects pulled live from GitHub, plus featured design work.</p>
-
-      <div class="tabs reveal" role="tablist" aria-label="Project categories">
-        <button class="tab active" data-tab="code" role="tab" aria-selected="true">Code Projects</button>
-        <button class="tab" data-tab="design" role="tab" aria-selected="false">Design Work</button>
-      </div>
-
-      <div class="tab-panel active" id="panel-code" role="tabpanel">
-        <div class="projects-grid" id="codeProjectsGrid">
-          <p class="loading-text">Loading latest repositories from GitHub…</p>
+      <header class="section-head section-head-split">
+        <div>
+          <p class="eyebrow">Selected Work</p>
+          <h2 class="section-title" data-split>Featured <span class="hot">Projects</span></h2>
+          <p class="section-sub">Code projects pulled live from GitHub, plus featured design work.</p>
         </div>
-      </div>
+        <div class="tabs" role="tablist" aria-label="Project categories">
+          <button type="button" class="tab active" id="tab-code" data-tab="code" role="tab" aria-selected="true" aria-controls="panel-code">Code Projects</button>
+          <button type="button" class="tab" id="tab-design" data-tab="design" role="tab" aria-selected="false" aria-controls="panel-design" tabindex="-1">Design Work</button>
+        </div>
+      </header>
 
-      <div class="tab-panel" id="panel-design" role="tabpanel" hidden>
-        <div class="projects-grid" id="designProjectsGrid"></div>
+      <div class="tab-panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code">
+        <div class="projects-grid" id="codeProjectsGrid"></div>
+      </div>
+      <div class="tab-panel" id="panel-design" role="tabpanel" aria-labelledby="tab-design" hidden>
+        <div class="design-grid" id="designProjectsGrid"></div>
       </div>
     </div>
   </section>
 
   <!-- ================= GITHUB STATS ================= -->
-  <section class="section section-alt" id="githubStats">
+  <section class="section section-tight" id="githubStats">
     <div class="section-inner">
-      <p class="eyebrow reveal center">Open Source Activity</p>
-      <h2 class="section-title reveal center">GitHub Stats</h2>
-      <div class="gh-stats-grid reveal" id="ghStatsGrid"></div>
-      <div class="gh-contrib-wrap reveal">
-        <img id="ghContribGraph" alt="GitHub contribution graph for Hassan285hk" loading="lazy" />
+      <header class="section-head">
+        <p class="eyebrow">Open Source Activity</p>
+        <h2 class="section-title" data-split>GitHub <span class="hot">Stats</span></h2>
+      </header>
+      <div class="github-grid">
+        <div class="card gh-graph reveal">
+          <div class="gh-graph-scroll" tabindex="0" role="region" aria-label="Contribution graph, scrollable">
+            <img id="ghContribGraph" alt="GitHub contribution graph for Hassan285hk over the past year" loading="lazy" width="663" height="104" />
+          </div>
+        </div>
+        <dl class="gh-stats" id="ghStatsGrid"></dl>
       </div>
     </div>
   </section>
@@ -201,71 +239,72 @@
   <!-- ================= EXPERIENCE / TIMELINE ================= -->
   <section id="experience" class="section">
     <div class="section-inner">
-      <p class="eyebrow reveal center">Journey</p>
-      <h2 class="section-title reveal center">Experience &amp; Education</h2>
-      <div class="timeline" id="timeline"></div>
+      <header class="section-head">
+        <p class="eyebrow">Journey</p>
+        <h2 class="section-title" data-split>Experience &amp; <span class="hot">Education</span></h2>
+      </header>
+      <ol class="timeline" id="timeline"></ol>
     </div>
   </section>
 
   <!-- ================= CERTIFICATES ================= -->
-  <section id="certificates" class="section section-alt">
+  <section id="certificates" class="section">
     <div class="section-inner">
-      <p class="eyebrow reveal center">Credentials</p>
-      <h2 class="section-title reveal center">Certificates</h2>
+      <header class="section-head">
+        <p class="eyebrow">Credentials</p>
+        <h2 class="section-title" data-split>Certificates</h2>
+      </header>
       <div class="cert-grid" id="certGrid"></div>
     </div>
   </section>
 
-  <!-- Certificate modal -->
-  <div class="modal-overlay" id="certModal" role="dialog" aria-modal="true" aria-label="Certificate preview">
-    <div class="modal">
-      <button class="modal-close" id="certModalClose" aria-label="Close">✕</button>
-      <div class="modal-body" id="certModalBody"></div>
-    </div>
-  </div>
-
   <!-- ================= CONTACT ================= -->
   <section id="contact" class="section">
     <div class="section-inner contact-grid">
-      <div class="contact-info reveal">
+      <div class="contact-info">
         <p class="eyebrow">Get In Touch</p>
-        <h2 class="section-title">Let's build something.</h2>
-        <p class="section-sub" style="text-align:left;margin:0 0 28px">
-          Have a project, a role, or just want to talk AI and design? My inbox is open.
-        </p>
+        <h2 class="section-title" data-split>Let's build <span class="hot">something.</span></h2>
+        <p class="section-sub">Have a project, a role, or just want to talk AI and design? My inbox is open.</p>
 
-        <button class="email-copy" id="copyEmailBtn">
-          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4-8 5-8-5V6l8 5 8-5Z"/></svg>
-          <span id="emailText">hassankashif1459@gmail.com</span>
-          <span class="copy-flag" id="copyFlag">Copied!</span>
-        </button>
-
-        <div class="social-row">
-          <a href="https://github.com/Hassan285hk" target="_blank" rel="noopener" class="social-icon" aria-label="GitHub"><img src="https://cdn.simpleicons.org/github/e6e8ef" alt="" width="20" height="20"/></a>
-          <a href="https://www.linkedin.com/in/hassan-kashif-03705a348/" target="_blank" rel="noopener" class="social-icon" aria-label="LinkedIn"><img src="https://cdn.simpleicons.org/linkedin/e6e8ef" alt="" width="20" height="20"/></a>
-          <a href="https://wa.me/923214392271" target="_blank" rel="noopener" class="social-icon" aria-label="WhatsApp"><img src="https://cdn.simpleicons.org/whatsapp/e6e8ef" alt="" width="20" height="20"/></a>
-          <a href="tel:+923214392271" class="social-icon" aria-label="Phone"><img src="https://cdn.simpleicons.org/googlephone/e6e8ef" alt="" width="20" height="20"/></a>
+        <div class="contact-cards">
+          <button type="button" class="card contact-card contact-email reveal" id="copyEmailBtn">
+            <span class="contact-icon" data-icon="mail"></span>
+            <span class="contact-text"><small>Email</small><span id="emailText">hassankashif1459@gmail.com</span></span>
+            <span class="copy-flag" id="copyFlag" aria-live="polite">Copy</span>
+          </button>
+          <a class="card contact-card reveal" href="https://wa.me/923214392271" target="_blank" rel="noopener">
+            <span class="contact-icon" data-icon="whatsapp"></span><span class="contact-text"><small>Message</small>WhatsApp</span>
+          </a>
+          <a class="card contact-card reveal" href="tel:+923214392271">
+            <span class="contact-icon" data-icon="phone"></span><span class="contact-text"><small>Call</small>+92 321 4392271</span>
+          </a>
+          <a class="card contact-card reveal" href="https://www.linkedin.com/in/hassan-kashif-03705a348/" target="_blank" rel="noopener">
+            <span class="contact-icon" data-icon="linkedin"></span><span class="contact-text"><small>Connect</small>LinkedIn</span>
+          </a>
+          <a class="card contact-card reveal" href="https://github.com/Hassan285hk" target="_blank" rel="noopener">
+            <span class="contact-icon" data-icon="github"></span><span class="contact-text"><small>Follow</small>GitHub</span>
+          </a>
         </div>
       </div>
 
-      <form class="contact-form reveal" id="contactForm" novalidate>
+      <form class="card contact-form reveal" id="contactForm" novalidate>
         <div class="form-row">
           <label for="fName">Name</label>
-          <input type="text" id="fName" name="name" required minlength="2" />
-          <span class="form-error" data-for="fName"></span>
+          <input type="text" id="fName" name="name" autocomplete="name" required minlength="2" aria-describedby="fNameError" />
+          <span class="form-error" id="fNameError"></span>
         </div>
         <div class="form-row">
           <label for="fEmail">Email</label>
-          <input type="email" id="fEmail" name="email" required />
-          <span class="form-error" data-for="fEmail"></span>
+          <input type="email" id="fEmail" name="email" autocomplete="email" required aria-describedby="fEmailError" />
+          <span class="form-error" id="fEmailError"></span>
         </div>
         <div class="form-row">
           <label for="fMsg">Message</label>
-          <textarea id="fMsg" name="message" rows="5" required minlength="10"></textarea>
-          <span class="form-error" data-for="fMsg"></span>
+          <textarea id="fMsg" name="message" rows="5" required minlength="10" aria-describedby="fMsgError"></textarea>
+          <span class="form-error" id="fMsgError"></span>
         </div>
-        <button type="submit" class="btn btn-primary" id="submitBtn">Send Message</button>
-        <p class="form-success" id="formSuccess" role="status">✓ Message sent — I'll get back to you soon.</p>
+        <button type="submit" class="btn btn-primary btn-block" id="submitBtn"><span id="submitLabel">Send Message</span> <span data-icon="send"></span></button>
+        <p class="form-status" id="formStatus" role="status"></p>
       </form>
     </div>
   </section>
@@ -274,21 +313,44 @@
 
 <!-- ================= FOOTER ================= -->
 <footer class="footer">
-  <div class="footer-divider" aria-hidden="true"></div>
-  <div class="footer-inner">
-    <p>© <span id="year"></span> Hassan Kashif. Built with care, caffeine, and a bit of glow.</p>
-    <div class="social-row">
-      <a href="https://github.com/Hassan285hk" target="_blank" rel="noopener" class="social-icon" aria-label="GitHub"><img src="https://cdn.simpleicons.org/github/8a90a3" alt="" width="16" height="16"/></a>
-      <a href="https://www.linkedin.com/in/hassan-kashif-03705a348/" target="_blank" rel="noopener" class="social-icon" aria-label="LinkedIn"><img src="https://cdn.simpleicons.org/linkedin/8a90a3" alt="" width="16" height="16"/></a>
-      <a href="mailto:hassankashif1459@gmail.com" class="social-icon" aria-label="Email"><img src="https://cdn.simpleicons.org/gmail/8a90a3" alt="" width="16" height="16"/></a>
+  <div class="section-inner">
+    <p class="footer-mark" aria-hidden="true">Hassan Kashif</p>
+    <div class="footer-row">
+      <p>© <span id="year">2026</span> Hassan Kashif. Built with care, caffeine, and a bit of glow.</p>
+      <ul class="social-row" aria-label="Social links">
+        <li><a href="https://github.com/Hassan285hk" target="_blank" rel="noopener" class="social-icon" aria-label="GitHub" data-icon="github"></a></li>
+        <li><a href="https://www.linkedin.com/in/hassan-kashif-03705a348/" target="_blank" rel="noopener" class="social-icon" aria-label="LinkedIn" data-icon="linkedin"></a></li>
+        <li><a href="mailto:hassankashif1459@gmail.com" class="social-icon" aria-label="Email" data-icon="mail"></a></li>
+      </ul>
     </div>
   </div>
-  <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
 </footer>
+
+<button type="button" class="back-to-top" id="backToTop" aria-label="Back to top" data-icon="arrow-up"></button>
+
+<!-- Command palette -->
+<dialog class="palette" id="palette" aria-label="Command palette">
+  <input type="text" id="paletteInput" placeholder="Type a command… (e.g. projects, github, theme)" autocomplete="off"
+    role="combobox" aria-expanded="true" aria-controls="paletteResults" aria-autocomplete="list" aria-label="Search commands" />
+  <ul id="paletteResults" role="listbox" aria-label="Commands"></ul>
+  <p class="palette-hint">Esc to close · ↑↓ to navigate · Enter to select</p>
+</dialog>
+
+<!-- Shared preview for certificates and artwork -->
+<dialog class="modal" id="previewModal" aria-labelledby="previewTitle">
+  <button type="button" class="icon-btn modal-close" id="previewClose" aria-label="Close" data-icon="x"></button>
+  <div id="previewBody"></div>
+</dialog>
 
 <canvas id="confettiCanvas" aria-hidden="true"></canvas>
 
 <script src="./assets/js/data.js"></script>
+<script src="./assets/js/icons.js"></script>
+<script src="./assets/js/covers.js"></script>
+<script src="./assets/js/render.js"></script>
+<script src="./assets/js/motion.js"></script>
+<script src="./assets/js/reveal.js"></script>
+<script src="./assets/js/ui.js"></script>
 <script src="./assets/js/main.js"></script>
 </body>
 </html>
